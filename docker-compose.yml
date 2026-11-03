@@ -156,6 +156,19 @@ services:
       recording-grpc-service:
         condition: service_started
 
+  # speaker-worker:
+  #   image: speaker-worker-comp
+  #   build:
+  #     context: ../SpeakerService
+  #     dockerfile: SpeakerService.Worker/Dockerfile
+  #   depends_on:
+  #     rabbitmq:
+  #       condition: service_healthy
+  #     azurite:
+  #       condition: service_started
+  #     recording-grpc-service:
+  #       condition: service_started
+
   voice-capture-api:
     image: voice-capture-service-comp
     build:
@@ -167,6 +180,28 @@ services:
       azurite:
         condition: service_started
       recording-grpc-service:
+        condition: service_started
+
+  auth-service-api:
+    image: auth-service-comp
+    build:
+      context: ../STT-AuthService
+      dockerfile: AuthService.Api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+      voice-capture-api:
+        condition: service_started
+
+  api-gateway:
+    image: api-gateway-comp
+    build:
+      context: ../STT-ApiGateway
+      dockerfile: Gateway.Api/Dockerfile
+    depends_on:
+      auth-service-api:
         condition: service_started
 
   speech-to-text-app:

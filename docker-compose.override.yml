@@ -129,6 +129,27 @@ services:
       Otlp__TracesEndpoint: http://otel-collector:4317
       Otlp__MetricsEndpoint: http://otel-collector:4317
 
+  # speaker-worker:
+  #   environment:
+  #     DOTNET_ENVIRONMENT: Development
+  #     Serilog__MinimumLevel__Default: Debug
+  #     Serilog__Properties__Application: SpeakerWorker
+  #     RabbitMQ__Host: rabbitmq
+  #     RabbitMQ__Port: 5672
+  #     RabbitMQ__Username: guest
+  #     RabbitMQ__Password: ${RABBIT_MQ_PWD}
+  #     RecordingGrpcService__Address: http://recording-grpc-service:8080
+  #     Azure__StorageConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURE_ACCOUNT_KEY};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+  #     Azure__SourceContainer: audio-captures
+  #     Azure__DiarizationContainer: transcripts
+  #     DiarizationGrpcService__Address: https://stt-diarization-service-dev.calmbay-d11d4924.eastus.azurecontainerapps.io
+  #     DiarizationGrpcService__ApiKey: ${DIARIZATION_GRPC_API_KEY}
+  #     # Must be a publicly reachable URL to the azurite blob port (10100 on the host) — see dev-tunnel note below.
+  #     DiarizationGrpcService__StorageEndpoint: ${DIARIZATION_STORAGE_ENDPOINT}
+  #     Otlp__Endpoint: http://otel-collector:4317
+  #     Otlp__TracesEndpoint: http://otel-collector:4317
+  #     Otlp__MetricsEndpoint: http://otel-collector:4317
+
   voice-capture-api:
     environment:
       DOTNET_ENVIRONMENT: Development
@@ -146,6 +167,47 @@ services:
       Otlp__MetricsEndpoint: http://otel-collector:4317
     ports:
       - "5203:8080"
+
+  auth-service-api:
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      Cors__AllowedOrigins: http://localhost:5204
+      Serilog__MinimumLevel__Default: Debug
+      Serilog__Properties__Application: AuthService
+      ConnectionStrings__AuthDb: >
+        Server=postgres;
+        Port=5432;
+        Database=AuthDb;
+        User Id=postgres;
+        Password=${POSTGRES_PASSWORD};
+        Include Error Detail=true
+      Jwt__Issuer: http://auth-service-api:8080
+      Jwt__KeyVaultUri: https://kv-stt-dev.vault.azure.net/
+      Jwt__KeyName: auth-signing-key
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${AUTH_SP_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${AUTH_SP_CLIENT_SECRET}
+      Otlp__Endpoint: http://otel-collector:4317
+      Otlp__TracesEndpoint: http://otel-collector:4317
+      Otlp__MetricsEndpoint: http://otel-collector:4317
+    ports:
+      - "5205:8080"
+
+  api-gateway:
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      Cors__AllowedOrigins: http://localhost:5204
+      KeyVault__Uri: https://kv-stt-dev.vault.azure.net/
+      Jwt__Issuer: http://auth-service-api:8080
+      Jwt__Audience: stt-api
+      Jwt__MetadataAddress: http://auth-service-api:8080/.well-known/openid-configuration
+      Jwt__RequireHttpsMetadata: "false"
+      ReverseProxy__Clusters__auth-cluster__Destinations__auth__Address: http://auth-service-api:8080
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${GATEWAY_SP_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${GATEWAY_SP_CLIENT_SECRET}
+    ports:
+      - "5206:8080"
 
   speech-to-text-app:
     ports:
