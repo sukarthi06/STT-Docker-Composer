@@ -95,6 +95,19 @@ services:
       postgres:
         condition: service_healthy
 
+  recording-api:
+    image: recording-api-comp
+    build:
+      context: ../RecordingGrpcService
+      dockerfile: RecordingService.Api/Dockerfile
+    depends_on:
+      azurite:
+        condition: service_started
+      recording-grpc-service:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+
   clinical-grpc-service:
     image: clinical-grpc-service-comp
     build:
@@ -156,18 +169,18 @@ services:
       recording-grpc-service:
         condition: service_started
 
-  # speaker-worker:
-  #   image: speaker-worker-comp
-  #   build:
-  #     context: ../SpeakerService
-  #     dockerfile: SpeakerService.Worker/Dockerfile
-  #   depends_on:
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     azurite:
-  #       condition: service_started
-  #     recording-grpc-service:
-  #       condition: service_started
+  speaker-worker:
+    image: speaker-worker-comp
+    build:
+      context: ../SpeakerService
+      dockerfile: SpeakerService.Worker/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+      recording-grpc-service:
+        condition: service_started
 
   voice-capture-api:
     image: voice-capture-service-comp
@@ -202,6 +215,8 @@ services:
       dockerfile: Gateway.Api/Dockerfile
     depends_on:
       auth-service-api:
+        condition: service_started
+      recording-api:
         condition: service_started
 
   speech-to-text-app:
