@@ -116,6 +116,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  clinical-api:
+    image: clinical-api-comp
+    build:
+      context: ../ClinicalGrpcService
+      dockerfile: ClinicalService.Api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clinical-grpc-service:
+        condition: service_started
+      otel-collector:
+        condition: service_started
   
   physician-notes-api:
     image: physician-notes-comp
@@ -217,6 +230,8 @@ services:
       auth-service-api:
         condition: service_started
       recording-api:
+        condition: service_started
+      clinical-api:
         condition: service_started
 
   speech-to-text-app:
