@@ -182,6 +182,21 @@ services:
       recording-grpc-service:
         condition: service_started
 
+  wav-converter-worker:
+    image: wav-converter-worker-comp
+    build:
+      context: ../WavConverterService
+      dockerfile: WavConverterService.Worker/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+      recording-grpc-service:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+
   speaker-worker:
     image: speaker-worker-comp
     build:
@@ -206,6 +221,8 @@ services:
       azurite:
         condition: service_started
       recording-grpc-service:
+        condition: service_started
+      wav-converter-worker:
         condition: service_started
 
   auth-service-api:
@@ -232,6 +249,8 @@ services:
       recording-api:
         condition: service_started
       clinical-api:
+        condition: service_started
+      voice-capture-api:
         condition: service_started
 
   speech-to-text-app:
