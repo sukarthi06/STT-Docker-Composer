@@ -225,6 +225,19 @@ services:
       wav-converter-worker:
         condition: service_started
 
+  composition-api:
+    image: composition-service-comp
+    build:
+      context: ../STT-CompositionService
+      dockerfile: CompositionService.Api/Dockerfile
+    depends_on:
+      recording-grpc-service:
+        condition: service_started
+      clinical-grpc-service:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+
   auth-service-api:
     image: auth-service-comp
     build:
@@ -251,6 +264,8 @@ services:
       clinical-api:
         condition: service_started
       voice-capture-api:
+        condition: service_started
+      composition-api:
         condition: service_started
 
   speech-to-text-app:

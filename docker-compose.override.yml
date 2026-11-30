@@ -245,6 +245,23 @@ services:
     ports:
       - "5203:8080"
 
+  composition-api:
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      KeyVault__Uri: ${KEY_VAULT_URI}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${GATEWAY_SP_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${GATEWAY_SP_CLIENT_SECRET}
+      RecordingGrpcService__Address: http://recording-grpc-service:8080
+      ClinicalGrpcService__Address: http://clinical-grpc-service:8080
+      Serilog__MinimumLevel__Default: Debug
+      Serilog__Properties__Application: CompositionService.Api
+      Otlp__Endpoint: http://otel-collector:4317
+      Otlp__TracesEndpoint: http://otel-collector:4317
+      Otlp__MetricsEndpoint: http://otel-collector:4317
+    ports:
+      - "5209:8080"
+
   auth-service-api:
     environment:
       DOTNET_ENVIRONMENT: Development
@@ -283,6 +300,7 @@ services:
       ReverseProxy__Clusters__recording-cluster__Destinations__recording__Address: http://recording-api:8080
       ReverseProxy__Clusters__clinical-cluster__Destinations__clinical__Address: http://clinical-api:8080
       ReverseProxy__Clusters__voicecapture-cluster__Destinations__voicecapture__Address: http://voice-capture-api:8080
+      ReverseProxy__Clusters__composition-cluster__Destinations__composition__Address: http://composition-api:8080
       AZURE_TENANT_ID: ${AZURE_TENANT_ID}
       AZURE_CLIENT_ID: ${GATEWAY_SP_CLIENT_ID}
       AZURE_CLIENT_SECRET: ${GATEWAY_SP_CLIENT_SECRET}
