@@ -267,6 +267,8 @@ services:
         condition: service_started
       composition-api:
         condition: service_started
+      physician-notes-api:
+        condition: service_started
 
   speech-to-text-app:
     image: speech-to-text-app-comp
