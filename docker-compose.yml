@@ -24,6 +24,17 @@ services:
       - "10101:10001"
       - "10102:10002"
 
+  devtunnel:
+    image: devtunnel-comp
+    build:
+      context: ./devtunnel
+    init: true
+    depends_on:
+      azurite:
+        condition: service_started
+    volumes:
+      - devtunnel-home:/home/tunnel
+
   postgres:
     image: postgres:17
     container_name: postgres
@@ -282,3 +293,4 @@ volumes:
   tempo-data:
   prometheus-data:
   grafana-data:
+  devtunnel-home:
