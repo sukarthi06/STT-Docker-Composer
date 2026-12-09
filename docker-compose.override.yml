@@ -164,6 +164,9 @@ services:
       RabbitMQ__Password: ${RABBIT_MQ_PWD}
       OpenAI__ApiKey: ${OPEN_AI_API_KEY}
       RecordingGrpcService__Address: http://recording-grpc-service:8080
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${GATEWAY_SP_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${GATEWAY_SP_CLIENT_SECRET}
       Azure__StorageConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURE_ACCOUNT_KEY};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
       Otlp__Endpoint: http://otel-collector:4317
       Otlp__TracesEndpoint: http://otel-collector:4317
