@@ -197,10 +197,13 @@ services:
       RabbitMQ__VirtualHost: /
       RabbitMQ__Username: guest
       RabbitMQ__Password: ${RABBIT_MQ_PWD}
-      RecordingGrpcService__Address: http://recording-grpc-service:8080
+      RecordingGrpcService__Address: http://recording-grpc-service:8080      
       Azure__StorageConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURE_ACCOUNT_KEY};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
       Azure__SourceContainer: audio-captures
       Azure__DestinationContainer: converted-wavs
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID}
+      AZURE_CLIENT_ID: ${GATEWAY_SP_CLIENT_ID}
+      AZURE_CLIENT_SECRET: ${GATEWAY_SP_CLIENT_SECRET}
       Otlp__Endpoint: http://otel-collector:4317
       Otlp__TracesEndpoint: http://otel-collector:4317
       Otlp__MetricsEndpoint: http://otel-collector:4317
