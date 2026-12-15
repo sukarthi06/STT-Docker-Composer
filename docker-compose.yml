@@ -193,6 +193,21 @@ services:
       recording-grpc-service:
         condition: service_started
 
+  recording-cleanup-worker:
+    image: cleanup-worker-comp
+    build:
+      context: ../STT-Recording-Cleanup
+      dockerfile: Cleanup.Worker/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+      recording-grpc-service:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+
   wav-converter-worker:
     image: wav-converter-worker-comp
     build:
@@ -234,6 +249,8 @@ services:
       recording-grpc-service:
         condition: service_started
       wav-converter-worker:
+        condition: service_started
+      recording-cleanup-worker:
         condition: service_started
 
   composition-api:
